@@ -1,0 +1,108 @@
+{% extends 'bibliotheque/base.html' %}
+{% block title %}Livres — BiblioApp{% endblock %}
+{% block page_title %}Gestion des livres{% endblock %}
+{% block content %}
+<div class="card shadow-sm mb-4 border-0">
+  <div class="card-header bg-white py-3"><h6 class="mb-0 fw-semibold"><i class="bi bi-funnel me-2"></i>Filtrer les livres</h6></div>
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold"><i class="bi bi-search"></i> Rechercher</label>
+        <input type="text" name="search" class="form-control" placeholder="Titre, auteur, ISBN…" value="{{ search_query|default:'' }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-semibold">Catégorie</label>
+        <select name="categorie" class="form-select">
+          <option value="">Toutes</option>
+          {% for cat in categories %}
+            <option value="{{ cat.pk }}" {% if current_cat == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-semibold">État</label>
+        <select name="etat" class="form-select">
+          <option value="">Tous</option>
+          {% for val, label in etats %}
+            <option value="{{ val }}" {% if current_etat == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-semibold">Trier par</label>
+        <select name="sort" class="form-select">
+          <option value="titre" {% if current_sort == 'titre' %}selected{% endif %}>Titre</option>
+          <option value="auteur" {% if current_sort == 'auteur' %}selected{% endif %}>Auteur</option>
+          <option value="-date_ajout" {% if current_sort == '-date_ajout' %}selected{% endif %}>Plus récent</option>
+          <option value="annee" {% if current_sort == 'annee' %}selected{% endif %}>Année</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-search"></i> Filtrer</button>
+        <a href="{% url 'bibliotheque:liste' %}" class="btn btn-outline-secondary" title="Réinitialiser"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div><h5 class="mb-1">{% if search_query %}Résultats pour « {{ search_query }} »{% else %}Catalogue complet{% endif %}</h5><p class="text-muted small mb-0"><i class="bi bi-collection"></i> {{ page_obj.paginator.count }} livre{{ page_obj.paginator.count|pluralize }}</p></div>
+  <a href="{% url 'bibliotheque:ajouter' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Ajouter un livre</a>
+</div>
+
+{% if livres %}
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th style="width:60px">Couverture</th><th>Titre</th><th>Auteur</th><th>Catégorie</th><th>Année</th><th>État</th><th style="width:120px">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for livre in livres %}
+        <tr>
+          <td>{% if livre.couverture %}<img src="{{ livre.couverture.url }}" class="rounded" style="width:45px;height:60px;object-fit:cover;">{% else %}<div class="bg-light rounded d-flex align-items-center justify-content-center" style="width:45px;height:60px;"><i class="bi bi-book fs-4 text-secondary"></i></div>{% endif %}</td>
+          <td><a href="{% url 'bibliotheque:detail' livre.pk %}" class="fw-semibold text-dark text-decoration-none">{{ livre.titre }}</a>{% if livre.isbn %}<div class="small text-muted">ISBN: {{ livre.isbn }}</div>{% endif %}</td>
+          <td>{{ livre.auteur }}</td>
+          <td>{% if livre.categorie %}<span class="badge bg-light text-dark border">{{ livre.categorie.nom }}</span>{% else %}—{% endif %}</td>
+          <td>{{ livre.annee|default:"—" }}</td>
+          <td><span class="badge bg-{{ livre.etat_badge }} px-3 py-1 rounded-pill">{{ livre.get_etat_display }}</span></td>
+          <td><div class="d-flex gap-1"><a href="{% url 'bibliotheque:detail' livre.pk %}" class="btn btn-sm btn-outline-info" title="Voir"><i class="bi bi-eye"></i></a><a href="{% url 'bibliotheque:modifier' livre.pk %}" class="btn btn-sm btn-outline-warning" title="Modifier"><i class="bi bi-pencil"></i></a><a href="{% url 'bibliotheque:supprimer' livre.pk %}" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></a></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4 d-flex justify-content-center">
+  <ul class="pagination">
+    {% with base_params="search="|add:search_query|add:"&categorie="|add:current_cat|add:"&etat="|add:current_etat|add:"&sort="|add:current_sort %}
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page=1&{{ base_params }}"><i class="bi bi-chevron-double-left"></i></a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ base_params }}"><i class="bi bi-chevron-left"></i></a></li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-double-left"></i></span></li>
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>
+      {% endif %}
+      <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ base_params }}"><i class="bi bi-chevron-right"></i></a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&{{ base_params }}"><i class="bi bi-chevron-double-right"></i></a></li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-double-right"></i></span></li>
+      {% endif %}
+    {% endwith %}
+  </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="card shadow-sm border-0 text-center py-5">
+  <i class="bi bi-inbox fs-1 text-muted"></i>
+  <h5 class="mt-3">Aucun livre trouvé</h5>
+  <p class="text-muted">{% if search_query %}Aucun résultat pour « {{ search_query }} ». <br><a href="{% url 'bibliotheque:liste' %}">Réinitialiser</a>{% else %}La bibliothèque est vide. <br><a href="{% url 'bibliotheque:ajouter' %}" class="btn btn-primary btn-sm mt-3">Ajouter un livre</a>{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

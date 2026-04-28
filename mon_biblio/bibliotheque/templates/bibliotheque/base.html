@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}📚 BiblioApp{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+      rel="stylesheet"
+    />
+   /* <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />*/
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+      :root {
+        --primary: #2563eb;
+        --primary-d: #1d4ed8;
+        --sidebar-w: 260px;
+        --sidebar-bg: #0f172a;
+        --sidebar-hover: rgba(255, 255, 255, 0.07);
+        --body-bg: #f1f5f9;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--body-bg);
+        min-height: 100vh;
+        display: flex;
+      }
+
+      /* ── Sidebar ── */
+      .sidebar {
+        width: var(--sidebar-w);
+        min-height: 100vh;
+        background: var(--sidebar-bg);
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar-brand {
+        padding: 1.5rem 1.4rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        text-decoration: none;
+      }
+
+      .sidebar-brand h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 1.35rem;
+        color: #fff;
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      .sidebar-brand small {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.4);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        padding: 1rem 0;
+        overflow-y: auto;
+      }
+
+      .nav-section-title {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.3);
+        padding: 0.8rem 1.4rem 0.3rem;
+        margin-top: 0.5rem;
+      }
+
+      .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.62rem 1.4rem;
+        color: rgba(255, 255, 255, 0.65);
+        text-decoration: none;
+        font-size: 0.875rem;
+        border-radius: 0;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+      }
+
+      .sidebar-link:hover {
+        background: var(--sidebar-hover);
+        color: #fff;
+      }
+
+      .sidebar-link.active {
+        background: rgba(37, 99, 235, 0.2);
+        color: #fff;
+        border-left-color: var(--primary);
+      }
+
+      .sidebar-link i {
+        font-size: 1.05rem;
+        width: 20px;
+        text-align: center;
+      }
+
+      .sidebar-footer {
+        padding: 1rem 1.4rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .user-pill {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.82rem;
+      }
+
+      .user-avatar {
+        width: 32px;
+        height: 32px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      /* ── Main content ── */
+      .main-wrapper {
+        margin-left: var(--sidebar-w);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      /* ── Topbar ── */
+      .topbar {
+        background: #fff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 0.75rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .topbar-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin: 0;
+      }
+
+      .page-body {
+        padding: 2rem;
+        flex: 1;
+      }
+
+      /* ── Cards ── */
+      .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.08),
+          0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .card-header {
+        background: transparent;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 1.2rem 1.5rem;
+        font-weight: 600;
+      }
+
+      /* ── Stat cards ── */
+      .stat-card {
+        border-radius: 12px;
+        padding: 1.5rem;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat-card::after {
+        content: "";
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+      }
+
+      .stat-card .stat-icon {
+        font-size: 2rem;
+        opacity: 0.85;
+      }
+
+      .stat-card .stat-number {
+        font-size: 2.2rem;
+        font-weight: 700;
+        line-height: 1;
+        margin: 0.4rem 0 0.2rem;
+      }
+
+      .stat-card .stat-label {
+        font-size: 0.8rem;
+        opacity: 0.8;
+      }
+
+      /* ── Book cards ── */
+      .book-card {
+        border-radius: 12px;
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        border: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      .book-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      }
+
+      .book-cover {
+        height: 180px;
+        object-fit: cover;
+        width: 100%;
+      }
+
+      .book-cover-placeholder {
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      /* ── Forms ── */
+      .form-control,
+      .form-select {
+        border-radius: 8px;
+        border: 1.5px solid #e2e8f0;
+        padding: 0.65rem 1rem;
+        font-size: 0.9rem;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+
+      .form-label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #475569;
+        margin-bottom: 0.4rem;
+      }
+
+      /* ── Buttons ── */
+      .btn {
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+      .btn-primary {
+        background: var(--primary);
+        border-color: var(--primary);
+      }
+      .btn-primary:hover {
+        background: var(--primary-d);
+        border-color: var(--primary-d);
+      }
+
+      /* ── Badges état ── */
+      .badge {
+        font-weight: 500;
+        padding: 0.35em 0.7em;
+        border-radius: 6px;
+      }
+
+      /* ── Table ── */
+      .table th {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .table td {
+        vertical-align: middle;
+      }
+
+      /* ── Mobile toggle ── */
+      .sidebar-toggle {
+        display: none;
+      }
+
+      /* ── Alerts ── */
+      .alert {
+        border-radius: 10px;
+        border: none;
+      }
+
+      /* ── Pagination ── */
+      .page-link {
+        border-radius: 8px !important;
+        margin: 0 2px;
+        border-color: #e2e8f0;
+        color: var(--primary);
+      }
+      .page-item.active .page-link {
+        background: var(--primary);
+        border-color: var(--primary);
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .main-wrapper {
+          margin-left: 0;
+        }
+        .sidebar-toggle {
+          display: flex;
+        }
+        .page-body {
+          padding: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    {% if user.is_authenticated %}
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar" id="sidebar">
+      <a class="sidebar-brand" href="{% url 'bibliotheque:accueil' %}">
+        <h1>📚 BiblioApp</h1>
+        <small>Gestion de bibliothèque</small>
+      </a>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-title">Navigation</span>
+        <a
+          href="{% url 'bibliotheque:accueil' %}"
+          class="sidebar-link {% if request.resolver_match.url_name == 'accueil' %}active{% endif %}"
+        >
+          <i class="bi bi-house-door"></i> Tableau de bord
+        </a>
+        <a
+          href="{% url 'bibliotheque:liste' %}"
+          class="sidebar-link {% if 'livres' in request.path %}active{% endif %}"
+        >
+          <i class="bi bi-book"></i> Livres
+        </a>
+        <a
+          href="{% url 'bibliotheque:categories' %}"
+          class="sidebar-link {% if 'categories' in request.path %}active{% endif %}"
+        >
+          <i class="bi bi-tags"></i> Catégories
+        </a>
+
+        <span class="nav-section-title">Actions rapides</span>
+        <a href="{% url 'bibliotheque:ajouter' %}" class="sidebar-link">
+          <i class="bi bi-plus-circle"></i> Ajouter un livre
+        </a>
+        <a href="{% url 'bibliotheque:cat_ajouter' %}" class="sidebar-link">
+          <i class="bi bi-folder-plus"></i> Ajouter une catégorie
+        </a>
+
+        <span class="nav-section-title">Administration</span>
+        <a href="/admin/" class="sidebar-link" target="_blank">
+          <i class="bi bi-gear"></i> Interface admin
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar">{{ user.username|first|upper }}</div>
+          <div>
+            <div style="color: #fff; font-weight: 500">{{ user.username }}</div>
+            <a
+              href="{% url 'bibliotheque:deconnexion' %}"
+              style="
+                color: rgba(255, 255, 255, 0.45);
+                font-size: 0.75rem;
+                text-decoration: none;
+              "
+            >
+              <i class="bi bi-box-arrow-left"></i> Déconnexion
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button
+            class="btn btn-sm btn-light sidebar-toggle"
+            id="sidebarToggle"
+          >
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <h2 class="topbar-title">
+            {% block page_title %}BiblioApp{% endblock %}
+          </h2>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary-subtle text-primary">
+            <i class="bi bi-person"></i> {{ user.username }}
+          </span>
+        </div>
+      </header>
+
+      <main class="page-body">
+        {% if messages %} {% for message in messages %}
+        <div
+          class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3"
+          role="alert"
+        >
+          {{ message }}
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+          ></button>
+        </div>
+        {% endfor %} {% endif %} {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    {% else %}
+    <!-- Page de connexion — pas de sidebar -->
+    <div style="width: 100%; min-height: 100vh">
+      {% block content %}{% endblock %}
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const toggle = document.getElementById("sidebarToggle");
+      const sidebar = document.getElementById("sidebar");
+      if (toggle)
+        toggle.addEventListener("click", () =>
+          sidebar.classList.toggle("open"),
+        );
+    </script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

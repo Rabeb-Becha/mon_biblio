@@ -1,0 +1,96 @@
+{% extends 'bibliotheque/base.html' %}
+{% block title %}{{ titre_page }} — BiblioApp{% endblock %}
+{% block page_title %}{{ titre_page }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+    <div class="card shadow-sm border-0 rounded-4">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="mb-0 fw-semibold">
+          {% if form.instance.pk %}<i class="bi bi-pencil-square text-warning me-2"></i>Modifier : {{ form.instance.titre }}
+          {% else %}<i class="bi bi-plus-circle-fill text-primary me-2"></i>Ajouter un nouveau livre{% endif %}
+        </h5>
+      </div>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="card-body p-4">
+          <div class="row g-4">
+            <div class="col-12 col-md-8">
+              <label class="form-label fw-semibold">Titre <span class="text-danger">*</span></label>
+              <input type="text" name="titre" class="form-control {% if form.titre.errors %}is-invalid{% endif %}" value="{{ form.titre.value|default:'' }}" required>
+              {% if form.titre.errors %}<div class="invalid-feedback">{{ form.titre.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold">Auteur <span class="text-danger">*</span></label>
+              <input type="text" name="auteur" class="form-control {% if form.auteur.errors %}is-invalid{% endif %}" value="{{ form.auteur.value|default:'' }}" required>
+              {% if form.auteur.errors %}<div class="invalid-feedback">{{ form.auteur.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold">ISBN</label>
+              <input type="text" name="isbn" class="form-control" value="{{ form.isbn.value|default:'' }}" placeholder="978‑2‑07‑061275‑8">
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold">Catégorie</label>
+              <select name="categorie" class="form-select">
+                <option value="">---------</option>
+                {% for cat in form.fields.categorie.choices %}
+                  {% if cat.0 %}
+                    <option value="{{ cat.0 }}" {% if form.categorie.value|stringformat:"s" == cat.0|stringformat:"s" %}selected{% endif %}>{{ cat.1 }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12 col-md-2">
+              <label class="form-label fw-semibold">Année</label>
+              <input type="number" name="annee" class="form-control" value="{{ form.annee.value|default:'' }}" min="1000" max="2100">
+            </div>
+            <div class="col-12 col-md-2">
+              <label class="form-label fw-semibold">État</label>
+              <select name="etat" class="form-select">
+                {% for val, label in form.fields.etat.choices %}
+                  <option value="{{ val }}" {% if form.etat.value == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold">Éditeur</label>
+              <input type="text" name="editeur" class="form-control" value="{{ form.editeur.value|default:'' }}">
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold"><i class="bi bi-image text-primary me-1"></i>Image de couverture <span class="badge bg-success ms-1">Bonus</span></label>
+              <div class="border rounded-3 p-3 bg-light">
+                {% if form.instance.couverture %}
+                  <div class="d-flex align-items-center gap-3 mb-2">
+                    <img src="{{ form.instance.couverture.url }}" style="height:70px; border-radius:8px;">
+                    <div><small class="text-muted d-block">Image actuelle</small><div class="form-check"><input type="checkbox" name="couverture-clear" id="couverture-clear" class="form-check-input"><label for="couverture-clear" class="form-check-label small">Supprimer</label></div></div>
+                  </div>
+                {% endif %}
+                <input type="file" name="couverture" id="id_couverture" class="form-control" accept="image/png, image/jpeg, image/webp">
+                <div class="form-text">PNG, JPG, WebP – max 5 Mo</div>
+                <div id="preview-container" class="mt-2" style="display:none;"><img id="img-preview" style="max-height:100px; border-radius:8px;"> <button type="button" id="cancel-preview" class="btn btn-sm btn-link text-danger">Annuler</button></div>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Description</label>
+              <textarea name="description" class="form-control" rows="4">{{ form.description.value|default:'' }}</textarea>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-white border-0 d-flex justify-content-between p-4 pt-0">
+          <a href="{% url 'bibliotheque:liste' %}" class="btn btn-outline-secondary px-4"><i class="bi bi-arrow-left"></i> Annuler</a>
+          <button type="submit" class="btn btn-primary px-4">{% if form.instance.pk %}<i class="bi bi-check-lg"></i> Enregistrer{% else %}<i class="bi bi-save"></i> Ajouter{% endif %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  const fileInput = document.getElementById('id_couverture'), previewDiv = document.getElementById('preview-container'), previewImg = document.getElementById('img-preview'), cancelBtn = document.getElementById('cancel-preview'), clearCb = document.getElementById('couverture-clear');
+  if(fileInput) fileInput.addEventListener('change', function(e) {
+    if(e.target.files[0]) { const reader = new FileReader(); reader.onload = ev => { previewImg.src = ev.target.result; previewDiv.style.display = 'block'; if(clearCb) clearCb.checked = false; }; reader.readAsDataURL(e.target.files[0]); }
+    else { previewDiv.style.display = 'none'; previewImg.src = ''; }
+  });
+  if(cancelBtn) cancelBtn.addEventListener('click', function() { fileInput.value = ''; previewDiv.style.display = 'none'; previewImg.src = ''; });
+  if(clearCb) clearCb.addEventListener('change', function() { this.checked ? (fileInput.disabled=true, fileInput.value='', previewDiv.style.display='none') : (fileInput.disabled=false); });
+</script>
+{% endblock %}
