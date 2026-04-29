@@ -1,0 +1,538 @@
+{% extends 'bibliotheque/base.html' %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block content %} {# Force le cookie CSRF (utile pour les POST/PUT/DELETE du front) #}
+<div style="display: none">{% csrf_token %}</div>
+
+<div id="mainContent"></div>
+
+<!-- Modal for adding/editing books -->
+<div class="modal fade" id="bookModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bookModalTitle">Ajouter un livre</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form id="bookForm">
+          <input type="hidden" id="bookId" />
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Titre *</label>
+              <input type="text" class="form-control" id="bookTitre" required />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Auteur *</label>
+              <input
+                type="text"
+                class="form-control"
+                id="bookAuteur"
+                required
+              />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">ISBN</label>
+              <input type="text" class="form-control" id="bookIsbn" />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Catégorie</label>
+              <select class="form-select" id="bookCategorie"></select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Année</label>
+              <input type="number" class="form-control" id="bookAnnee" />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Éditeur</label>
+              <input type="text" class="form-control" id="bookEditeur" />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">État</label>
+              <select class="form-select" id="bookEtat">
+                <option value="disponible">Disponible</option>
+                <option value="emprunte">Emprunté</option>
+                <option value="reserve">Réservé</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea
+                class="form-control"
+                id="bookDescription"
+                rows="3"
+              ></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Annuler
+        </button>
+        <button type="button" class="btn btn-primary" onclick="saveBook()">
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Variantes badges pour le front SPA */
+  .badge-etat {
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+  }
+  .badge-disponible {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%) !important;
+  }
+  .badge-emprunte {
+    background: linear-gradient(135deg, #ef4444 0%, #f87171 100%) !important;
+  }
+  .badge-reserve {
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%) !important;
+  }
+
+  /* Placeholder cover (nom utilisé dans frontend/index.html) */
+  .cover-placeholder {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
+    font-size: 3rem;
+  }
+</style>
+{% endblock %} {% block extra_js %}
+<script>
+  const API_URL = "/api/";
+  let currentPage = "dashboard";
+  let bookModal = null;
+
+  function getCookie(name) {
+    const cookieArr = document.cookie.split(";");
+    for (let i = 0; i < cookieArr.length; i++) {
+      const cookie = cookieArr[i].trim();
+      if (cookie.substring(0, name.length + 1) === name + "=") {
+        return decodeURIComponent(cookie.substring(name.length + 1));
+      }
+    }
+    return null;
+  }
+
+  async function csrfFetch(url, options = {}) {
+    const opts = { ...options };
+    opts.headers = { ...(opts.headers || {}) };
+
+    const method = (opts.method || "GET").toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+      const csrftoken = getCookie("csrftoken");
+      if (csrftoken) {
+        opts.headers["X-CSRFToken"] = csrftoken;
+      }
+    }
+    return fetch(url, opts);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    bookModal = new bootstrap.Modal(document.getElementById("bookModal"));
+    loadDashboard();
+  });
+
+  function showPage(page) {
+    currentPage = page;
+    if (page === "dashboard") loadDashboard();
+    else if (page === "livres") loadLivres();
+    else if (page === "categories") loadCategories();
+  }
+
+  async function loadDashboard() {
+    try {
+      const response = await csrfFetch(API_URL + "livres/stats/");
+      const stats = await response.json();
+
+      document.getElementById("mainContent").innerHTML = `
+          <h2 class="mb-4">Tableau de bord</h2>
+
+          <div class="row g-4 mb-4">
+            <div class="col-6 col-lg-3">
+              <div class="stat-card bg-primary">
+                <i class="bi bi-book fs-1"></i>
+                <h3 class="mt-3">${stats.total_livres}</h3>
+                <p class="mb-0">Total livres</p>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card bg-success">
+                <i class="bi bi-check-circle fs-1"></i>
+                <h3 class="mt-3">${stats.disponibles}</h3>
+                <p class="mb-0">Disponibles</p>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card bg-danger">
+                <i class="bi bi-person-check fs-1"></i>
+                <h3 class="mt-3">${stats.empruntes}</h3>
+                <p class="mb-0">Empruntés</p>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">
+                <i class="bi bi-tags fs-1"></i>
+                <h3 class="mt-3">${stats.total_categories}</h3>
+                <p class="mb-0">Catégories</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>Derniers livres</h4>
+            <button class="btn btn-primary" onclick="showPage('livres')">
+              <i class="bi bi-list me-2"></i>Voir tous
+            </button>
+          </div>
+
+          <div class="row g-4" id="recentBooks"></div>
+        `;
+
+      const recentResponse = await csrfFetch(API_URL + "livres/recent/");
+      const recentBooks = await recentResponse.json();
+
+      document.getElementById("recentBooks").innerHTML = recentBooks
+        .map(
+          (book) => `
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="card book-card h-100">
+                  ${
+                    book.couverture
+                      ? `<img src="${book.couverture}" class="book-cover" alt="${book.titre}">`
+                      : `<div class="cover-placeholder"><i class="bi bi-book"></i></div>`
+                  }
+                  <div class="card-body">
+                    <h6 class="mb-1">${book.titre}</h6>
+                    <small class="text-muted">${book.auteur}</small>
+                  </div>
+                </div>
+              </div>
+            `,
+        )
+        .join("");
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  }
+
+  async function loadLivres() {
+    try {
+      const response = await csrfFetch(API_URL + "livres/");
+      const livres = await response.json();
+
+      document.getElementById("mainContent").innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">Livres</h2>
+            <button class="btn btn-primary" onclick="openBookModal()">
+              <i class="bi bi-plus-lg me-2"></i>Ajouter un livre
+            </button>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <input type="text" class="form-control" placeholder="Rechercher..." id="searchInput" onkeyup="filterLivres()">
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="filterCategorie" onchange="filterLivres()">
+                    <option value="">Toutes les catégories</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="filterEtat" onchange="filterLivres()">
+                    <option value="">Tous les états</option>
+                    <option value="disponible">Disponible</option>
+                    <option value="emprunte">Emprunté</option>
+                    <option value="reserve">Réservé</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="sortSelect" onchange="filterLivres()">
+                    <option value="titre">Titre (A-Z)</option>
+                    <option value="-titre">Titre (Z-A)</option>
+                    <option value="auteur">Auteur (A-Z)</option>
+                    <option value="-auteur">Auteur (Z-A)</option>
+                    <option value="-date_ajout">Plus récent</option>
+                    <option value="date_ajout">Plus ancien</option>
+                    <option value="annee">Année (croissante)</option>
+                    <option value="-annee">Année (décroissante)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4" id="booksGrid"></div>
+        `;
+
+      // Load categories for filter
+      const catResponse = await csrfFetch(API_URL + "categories/");
+      const categories = await catResponse.json();
+      document.getElementById("filterCategorie").innerHTML = `
+          <option value="">Toutes les catégories</option>
+          ${categories.map((cat) => `<option value="${cat.id}">${cat.nom}</option>`).join("")}
+        `;
+
+      window.allLivres = livres;
+      filterLivres();
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  }
+
+  function renderLivres(livres) {
+    document.getElementById("booksGrid").innerHTML = livres
+      .map(
+        (book) => `
+            <div class="col-md-6 col-lg-4">
+              <div class="card book-card h-100">
+                <div class="row g-0">
+                  <div class="col-4">
+                    ${
+                      book.couverture
+                        ? `<img src="${book.couverture}" class="book-cover" style="height:100%;border-radius:16px 0 0 16px;">`
+                        : `<div class="cover-placeholder" style="height:100%;border-radius:16px 0 0 16px;"><i class="bi bi-book"></i></div>`
+                    }
+                  </div>
+                  <div class="col-8">
+                    <div class="card-body">
+                      <h5 class="card-title">${book.titre}</h5>
+                      <p class="text-muted mb-2">${book.auteur}</p>
+                      <span class="badge badge-etat badge-${book.etat}">${book.etat}</span>
+                      <div class="mt-3">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editBook(${book.id})">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBook(${book.id})">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `,
+      )
+      .join("");
+  }
+
+  function filterLivres() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const categorie = document.getElementById("filterCategorie").value;
+    const etat = document.getElementById("filterEtat").value;
+    const sort = document.getElementById("sortSelect")?.value || "titre";
+
+    let filtered = window.allLivres.filter((book) => {
+      const matchSearch =
+        !search ||
+        book.titre.toLowerCase().includes(search) ||
+        book.auteur.toLowerCase().includes(search);
+      const matchCat = !categorie || book.categorie == categorie;
+      const matchEtat = !etat || book.etat === etat;
+      return matchSearch && matchCat && matchEtat;
+    });
+
+    // Tri local pour garder une UX fluide (et éviter de relancer le fetch).
+    filtered.sort((a, b) => {
+      const getNum = (v) =>
+        v === null || v === undefined || v === "" ? null : Number(v);
+
+      if (sort === "titre" || sort === "-titre") {
+        const res = a.titre.localeCompare(b.titre, "fr", {
+          sensitivity: "base",
+        });
+        return sort === "-titre" ? -res : res;
+      }
+
+      if (sort === "auteur" || sort === "-auteur") {
+        const res = a.auteur.localeCompare(b.auteur, "fr", {
+          sensitivity: "base",
+        });
+        return sort === "-auteur" ? -res : res;
+      }
+
+      if (sort === "annee" || sort === "-annee") {
+        const anA = getNum(a.annee);
+        const anB = getNum(b.annee);
+        const res = (anA ?? -Infinity) - (anB ?? -Infinity);
+        return sort === "-annee" ? -res : res;
+      }
+
+      // date_ajout existe via le serializer liste après notre modif
+      if (sort === "date_ajout" || sort === "-date_ajout") {
+        const dA = a.date_ajout ? new Date(a.date_ajout).getTime() : 0;
+        const dB = b.date_ajout ? new Date(b.date_ajout).getTime() : 0;
+        const res = dA - dB;
+        return sort === "-date_ajout" ? -res : res;
+      }
+
+      return 0;
+    });
+
+    renderLivres(filtered);
+  }
+
+  async function loadCategories() {
+    try {
+      const response = await csrfFetch(API_URL + "categories/");
+      const categories = await response.json();
+
+      document.getElementById("mainContent").innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">Catégories</h2>
+            <button class="btn btn-primary" onclick="addCategorie()">
+              <i class="bi bi-plus-lg me-2"></i>Ajouter une catégorie
+            </button>
+          </div>
+
+          <div class="row g-4">
+            ${categories
+              .map(
+                (cat) => `
+                  <div class="col-md-6 col-lg-4">
+                    <div class="card">
+                      <div class="card-body">
+                        <h5 class="card-title">${cat.nom}</h5>
+                        <p class="text-muted">${cat.description || "Aucune description"}</p>
+                        <span class="badge bg-secondary">${cat.livres_count} livres</span>
+                      </div>
+                    </div>
+                  </div>
+                `,
+              )
+              .join("")}
+          </div>
+        `;
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  }
+
+  async function openBookModal(bookId = null) {
+    const catResponse = await csrfFetch(API_URL + "categories/");
+    const categories = await catResponse.json();
+
+    document.getElementById("bookCategorie").innerHTML = `
+        <option value="">Aucune</option>
+        ${categories.map((cat) => `<option value="${cat.id}">${cat.nom}</option>`).join("")}
+      `;
+
+    if (bookId) {
+      const response = await csrfFetch(API_URL + "livres/" + bookId + "/");
+      const book = await response.json();
+
+      document.getElementById("bookModalTitle").textContent =
+        "Modifier le livre";
+      document.getElementById("bookId").value = book.id;
+      document.getElementById("bookTitre").value = book.titre;
+      document.getElementById("bookAuteur").value = book.auteur;
+      document.getElementById("bookIsbn").value = book.isbn || "";
+      document.getElementById("bookCategorie").value = book.categorie || "";
+      document.getElementById("bookAnnee").value = book.annee || "";
+      document.getElementById("bookEditeur").value = book.editeur || "";
+      document.getElementById("bookEtat").value = book.etat;
+      document.getElementById("bookDescription").value = book.description || "";
+    } else {
+      document.getElementById("bookModalTitle").textContent =
+        "Ajouter un livre";
+      document.getElementById("bookForm").reset();
+      document.getElementById("bookId").value = "";
+    }
+
+    bookModal.show();
+  }
+
+  function editBook(id) {
+    openBookModal(id);
+  }
+
+  async function saveBook() {
+    const id = document.getElementById("bookId").value;
+    const data = {
+      titre: document.getElementById("bookTitre").value,
+      auteur: document.getElementById("bookAuteur").value,
+      isbn: document.getElementById("bookIsbn").value,
+      categorie: document.getElementById("bookCategorie").value || null,
+      annee: document.getElementById("bookAnnee").value || null,
+      editeur: document.getElementById("bookEditeur").value,
+      etat: document.getElementById("bookEtat").value,
+      description: document.getElementById("bookDescription").value,
+    };
+
+    const method = id ? "PUT" : "POST";
+    const url = id ? API_URL + "livres/" + id + "/" : API_URL + "livres/";
+
+    try {
+      const response = await csrfFetch(url, {
+        method: method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (response.ok) {
+        bookModal.hide();
+        loadLivres();
+      } else {
+        const payload = await response.text();
+        console.error("Save failed:", payload);
+        alert("Erreur lors de l'enregistrement (voir la console).");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Erreur réseau lors de l'enregistrement.");
+    }
+  }
+
+  async function deleteBook(id) {
+    if (!confirm("Êtes-vous sûr de vouloir supprimer ce livre?")) return;
+
+    try {
+      await csrfFetch(API_URL + "livres/" + id + "/", { method: "DELETE" });
+      loadLivres();
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  }
+
+  async function addCategorie() {
+    const nom = prompt("Nom de la catégorie:");
+    const description = prompt("Description (optionnel):");
+
+    if (!nom) return;
+
+    try {
+      await csrfFetch(API_URL + "categories/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nom, description }),
+      });
+      loadCategories();
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  }
+</script>
+{% endblock %}

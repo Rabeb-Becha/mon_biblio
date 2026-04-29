@@ -1,58 +1,88 @@
-{% extends 'bibliotheque/base.html' %} {% block title %}Catégories — BiblioApp{%
-endblock %} {% block page_title %}Catégories{% endblock %} {% block content %}
-<div
-  class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2"
->
+{% extends 'bibliotheque/base.html' %}
+
+{% block title %}Catégories — BiblioApp{% endblock %}
+{% block page_title %}Catégories{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
   <div>
-    <h5 class="mb-0">Toutes les catégories</h5>
-    <small class="text-muted"
-      >{{ categories|length }} catégorie{{ categories|length|pluralize }}</small
-    >
+    <h4 class="mb-0 fw-bold">Toutes les catégories</h4>
+    <small class="text-muted">
+      {{ categories|length }} catégorie{{ categories|length|pluralize }}
+    </small>
   </div>
-  <a href="{% url 'bibliotheque:cat_ajouter' %}" class="btn btn-primary"
-    ><i class="bi bi-plus-circle"></i> Nouvelle catégorie</a
-  >
+
+  <a href="{% url 'bibliotheque:cat_ajouter' %}"
+     class="btn btn-primary shadow-sm px-3">
+    <i class="bi bi-plus-circle"></i> Nouvelle catégorie
+  </a>
+
 </div>
+
+<!-- Grid -->
 <div class="row g-4">
+
   {% for cat in categories %}
   <div class="col-md-4 col-lg-3">
-    <div class="card h-100 shadow-sm border-0 transition-hover">
-      <div class="card-body text-center">
-        <i class="bi bi-tag fs-1 text-primary"></i>
-        <h5 class="mt-2">{{ cat.nom }}</h5>
-        <p class="text-muted small">
-          {{ cat.livre_set.count }} livre{{ cat.livre_set.count|pluralize }}
-        </p>
-        <div class="d-flex justify-content-center gap-2 mt-3">
-          <a
-            href="{% url 'bibliotheque:liste' %}?categorie={{ cat.pk }}"
-            class="btn btn-sm btn-outline-primary"
-            ><i class="bi bi-eye"></i> Voir livres</a
-          >
-          <a
-            href="{% url 'bibliotheque:cat_modifier' cat.pk %}"
-            class="btn btn-sm btn-outline-warning"
-            ><i class="bi bi-pencil"></i
-          ></a>
-          <a
-            href="{% url 'bibliotheque:cat_supprimer' cat.pk %}"
-            class="btn btn-sm btn-outline-danger"
-            ><i class="bi bi-trash"></i
-          ></a>
+
+    <div class="card category-card h-100 border-0 shadow-sm">
+
+      <div class="card-body text-center p-4">
+
+        <!-- Icon -->
+        <div class="category-icon mb-2">
+          <i class="bi bi-tag-fill text-primary fs-1"></i>
         </div>
+
+        <!-- Title -->
+        <h5 class="fw-bold mb-1">{{ cat.nom }}</h5>
+
+        <!-- Count -->
+        <p class="text-muted small mb-3">
+          {{ cat.nb_livres }} livre{{ cat.nb_livres|pluralize }}
+        </p>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+          <a href="{% url 'bibliotheque:liste' %}?categorie={{ cat.pk }}"
+             class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-eye"></i>
+          </a>
+
+          <a href="{% url 'bibliotheque:cat_modifier' cat.pk %}"
+             class="btn btn-sm btn-outline-warning">
+            <i class="bi bi-pencil"></i>
+          </a>
+
+          <a href="{% url 'bibliotheque:cat_supprimer' cat.pk %}"
+             class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i>
+          </a>
+
+        </div>
+
       </div>
+
     </div>
+
   </div>
   {% empty %}
-  <div class="col-12 text-center py-5 text-muted">
-    <i class="bi bi-tags fs-1"></i>
-    <p class="mt-2">
-      Aucune catégorie.
-      <a href="{% url 'bibliotheque:cat_ajouter' %}"
-        >Ajouter une première catégorie</a
-      >
-    </p>
+
+  <!-- Empty state -->
+  <div class="col-12 text-center py-5 empty-state">
+    <i class="bi bi-tags fs-1 text-muted"></i>
+    <p class="mt-2 text-muted">Aucune catégorie disponible</p>
+    <a href="{% url 'bibliotheque:cat_ajouter' %}" class="btn btn-primary mt-2">
+      Ajouter une catégorie
+    </a>
   </div>
+
   {% endfor %}
+
 </div>
+
 {% endblock %}

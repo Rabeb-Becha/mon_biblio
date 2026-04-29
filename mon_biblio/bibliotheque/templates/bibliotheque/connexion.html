@@ -1,48 +1,214 @@
-{% extends 'bibliotheque/base.html' %} {% block title %}Connexion — BiblioApp{%
-endblock %} {% block content %}
-<div
-  class="container d-flex justify-content-center align-items-center"
-  style="min-height: 100vh"
->
-  <div class="card shadow-lg border-0" style="width: 400px">
-    <div class="card-header bg-primary text-white text-center">
-      <h4><i class="bi bi-box-arrow-in-right"></i> Connexion</h4>
-    </div>
-    <div class="card-body">
-      {% if form.errors %}
-      <div class="alert alert-danger">
-        Nom d’utilisateur ou mot de passe incorrect.
+{% extends 'bibliotheque/base.html' %}
+{% block title %}Connexion — BiblioApp{% endblock %}
+{% block extra_css %}
+<style>
+  .login-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-page::before,
+  .login-page::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.1;
+  }
+
+  .login-page::before {
+    width: 400px;
+    height: 400px;
+    background: #fff;
+    top: -100px;
+    left: -100px;
+  }
+
+  .login-page::after {
+    width: 300px;
+    height: 300px;
+    background: #fff;
+    bottom: -50px;
+    right: -50px;
+  }
+
+  .login-card {
+    background: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 3rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    position: relative;
+    z-index: 1;
+  }
+
+  .login-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .login-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+  }
+
+  .login-icon i {
+    font-size: 2.5rem;
+    color: #fff;
+  }
+
+  .login-header h4 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+  }
+
+  .login-header p {
+    color: #64748b;
+    font-size: 0.95rem;
+  }
+
+  .form-control-lg {
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    transition: all 0.2s ease;
+  }
+
+  .form-control-lg:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    background: #fff;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #334155;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .btn-login {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border: none;
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+    transition: all 0.3s ease;
+  }
+
+  .btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(99, 102, 241, 0.5);
+  }
+
+  .login-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .login-footer p {
+    color: #94a3b8;
+    font-size: 0.8rem;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .login-card {
+    animation: fadeInUp 0.5s ease forwards;
+  }
+</style>
+{% endblock %} {% block public_content %}
+
+<div class="login-page">
+  <div class="login-card shadow-lg">
+    <div class="login-header">
+      <div class="login-icon mx-auto mb-3">
+        <i class="bi bi-book-half"></i>
       </div>
-      {% endif %}
-      <form method="post">
-        {% csrf_token %}
-        <div class="mb-3">
-          <label class="form-label">Nom d’utilisateur</label
-          ><input
-            type="text"
-            name="username"
-            class="form-control"
-            autofocus
-            required
-          />
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Mot de passe</label
-          ><input
-            type="password"
-            name="password"
-            class="form-control"
-            required
-          />
-        </div>
-        <button type="submit" class="btn btn-primary w-100">
-          <i class="bi bi-key"></i> Se connecter
-        </button>
-      </form>
+      <h4 class="fw-bold mb-1">BiblioApp</h4>
+      <p class="text-muted small mb-0">Connectez-vous à votre espace</p>
     </div>
-    <div class="card-footer text-center text-muted small">
-      BiblioApp – Gestion de bibliothèque
+
+    {% if form.errors %}
+      <div class="alert alert-danger rounded-3 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Nom d'utilisateur ou mot de passe incorrect.
+      </div>
+    {% endif %}
+
+    <form method="post" class="mt-1">
+      {% csrf_token %}
+
+      <div class="mb-4">
+        <label class="form-label">
+          <i class="bi bi-person me-2"></i>Nom d'utilisateur
+        </label>
+        <input
+          type="text"
+          name="username"
+          class="form-control form-control-lg"
+          placeholder="Entrez votre nom d'utilisateur"
+          autofocus
+          required
+        />
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">
+          <i class="bi bi-lock me-2"></i>Mot de passe
+        </label>
+        <input
+          type="password"
+          name="password"
+          class="form-control form-control-lg"
+          placeholder="Entrez votre mot de passe"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 btn-lg btn-login">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p class="text-center mb-0">
+        <i class="bi bi-book me-1"></i>
+        BiblioApp • Gestion de bibliothèque
+      </p>
     </div>
   </div>
 </div>
+
 {% endblock %}

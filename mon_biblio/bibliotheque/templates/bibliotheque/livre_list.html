@@ -31,10 +31,14 @@
       <div class="col-6 col-md-2">
         <label class="form-label fw-semibold">Trier par</label>
         <select name="sort" class="form-select">
-          <option value="titre" {% if current_sort == 'titre' %}selected{% endif %}>Titre</option>
-          <option value="auteur" {% if current_sort == 'auteur' %}selected{% endif %}>Auteur</option>
+          <option value="titre" {% if current_sort == 'titre' %}selected{% endif %}>Titre (A-Z)</option>
+          <option value="-titre" {% if current_sort == '-titre' %}selected{% endif %}>Titre (Z-A)</option>
+          <option value="auteur" {% if current_sort == 'auteur' %}selected{% endif %}>Auteur (A-Z)</option>
+          <option value="-auteur" {% if current_sort == '-auteur' %}selected{% endif %}>Auteur (Z-A)</option>
           <option value="-date_ajout" {% if current_sort == '-date_ajout' %}selected{% endif %}>Plus récent</option>
-          <option value="annee" {% if current_sort == 'annee' %}selected{% endif %}>Année</option>
+          <option value="date_ajout" {% if current_sort == 'date_ajout' %}selected{% endif %}>Plus ancien</option>
+          <option value="annee" {% if current_sort == 'annee' %}selected{% endif %}>Année (croissante)</option>
+          <option value="-annee" {% if current_sort == '-annee' %}selected{% endif %}>Année (décroissante)</option>
         </select>
       </div>
       <div class="col-6 col-md-2 d-flex gap-2">

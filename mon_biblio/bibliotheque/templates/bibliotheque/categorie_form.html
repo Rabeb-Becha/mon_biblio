@@ -1,24 +1,72 @@
 {% extends 'bibliotheque/base.html' %}
+
 {% block title %}{{ titre }} — BiblioApp{% endblock %}
 {% block page_title %}{{ titre }}{% endblock %}
+
 {% block content %}
+
 <div class="row justify-content-center">
   <div class="col-md-6">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white"><i class="bi bi-tag"></i> Formulaire catégorie</div>
+
+    <div class="card shadow-lg border-0 form-card">
+
+      <!-- Header -->
+      <div class="card-header bg-white border-0 d-flex align-items-center gap-2">
+        <i class="bi bi-tag-fill text-primary fs-5"></i>
+        <strong>Formulaire catégorie</strong>
+      </div>
+
       <form method="post">
         {% csrf_token %}
-        <div class="card-body">
-          <label class="form-label fw-semibold">Nom de la catégorie <span class="text-danger">*</span></label>
-          <input type="text" name="nom" class="form-control {% if form.nom.errors %}is-invalid{% endif %}" value="{{ form.nom.value|default:'' }}" required>
-          {% if form.nom.errors %}<div class="invalid-feedback">{{ form.nom.errors.0 }}</div>{% endif %}
+
+        <div class="card-body p-4">
+
+          <!-- Input -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              Nom de la catégorie <span class="text-danger">*</span>
+            </label>
+
+            <input type="text"
+                   name="nom"
+                   class="form-control form-control-lg {% if form.nom.errors %}is-invalid{% endif %}"
+                   value="{{ form.nom.value|default:'' }}"
+                   placeholder="Ex: Informatique, Science, Roman..."
+                   required>
+
+            {% if form.nom.errors %}
+              <div class="invalid-feedback">
+                {{ form.nom.errors.0 }}
+              </div>
+            {% endif %}
+
+            <div class="form-text">
+              Choisissez un nom clair et unique pour la catégorie.
+            </div>
+          </div>
+
         </div>
-        <div class="card-footer bg-white d-flex justify-content-between">
-          <a href="{% url 'bibliotheque:categories' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Annuler</a>
-          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Enregistrer</button>
+
+        <!-- Footer -->
+        <div class="card-footer bg-white border-0 d-flex justify-content-between p-3">
+
+          <a href="{% url 'bibliotheque:categories' %}"
+             class="btn btn-light border px-4">
+            <i class="bi bi-arrow-left"></i> Annuler
+          </a>
+
+          <button type="submit"
+                  class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-save"></i> Enregistrer
+          </button>
+
         </div>
+
       </form>
+
     </div>
+
   </div>
 </div>
+
 {% endblock %}

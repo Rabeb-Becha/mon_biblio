@@ -16,8 +16,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'bibliotheque',  #
-        Notre application
+    'rest_framework',  # Django REST Framework
+    'bibliotheque',  # Notre application
 ]
 
 MIDDLEWARE = [
@@ -71,7 +71,9 @@ USE_TZ = True
 
 # Fichiers statiques
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'bibliotheque' / 'static']
+STATICFILES_DIRS = [
+    BASE_DIR.parent / 'bibliotheque' / 'static',
+]
 
 # Fichiers média (images uploadées)
 MEDIA_URL = '/media/'

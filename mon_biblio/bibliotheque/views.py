@@ -11,7 +11,7 @@ from .models import Livre, Categorie
 
 
 class AccueilView(LoginRequiredMixin, TemplateView):
-    template_name = 'bibliotheque/accueil.html'
+    template_name = 'bibliotheque/spa_dashboard.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -68,7 +68,16 @@ class LivreListView(LoginRequiredMixin, ListView):
 
         # Tri
         sort = self.request.GET.get('sort', 'titre')
-        valid_sorts = ['titre', 'auteur', '-date_ajout', 'annee']
+        valid_sorts = [
+            'titre',
+            '-titre',
+            'auteur',
+            '-auteur',
+            'annee',
+            '-annee',
+            'date_ajout',
+            '-date_ajout',
+        ]
         if sort in valid_sorts:
             queryset = queryset.order_by(sort)
 
